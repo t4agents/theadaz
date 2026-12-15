@@ -18,6 +18,22 @@ class Settings(BaseSettings):
     azure_openai_judge_deployment: str | None = None
     embedding_dimensions: int = 1536
 
+    # Agent runtime. "local" = the hand-rolled tool-calling loop on Azure OpenAI chat completions.
+    # "foundry" = agents defined in a Microsoft Foundry project (run scripts/create_agents.py once);
+    # tools still execute inside this process, so caller identity never leaves our runtime.
+    agent_backend: Literal["local", "foundry"] = "local"
+    # Format: https://<resource>.services.ai.azure.com/api/projects/<project>
+    foundry_project_endpoint: str | None = None
+    # Model deployment name inside the Foundry project; falls back to the chat deployment above.
+    foundry_model_deployment: str | None = None
+    foundry_agent_prefix: str = "insurer"  # agents: <prefix>-router, <prefix>-policy, <prefix>-claims
+
+    # Observability (Application Insights; also the store behind Foundry tracing)
+    applicationinsights_connection_string: str | None = None
+
+    # Eval judge: "llm" = our own LLM-as-judge prompt, "azure_ai_evaluation" = Azure AI Evaluation SDK
+    eval_judge: Literal["llm", "azure_ai_evaluation"] = "llm"
+
     # Azure AI Search
     azure_search_endpoint: str
     azure_search_api_key: SecretStr | None = None
@@ -52,6 +68,9 @@ class Settings(BaseSettings):
     entra_api_client_id: str | None = None
     entra_required_scope: str = "access_as_user"
     cors_allow_origins: str = ""  # comma-separated browser origins allowed to call the API
+
+    def foundry_model(self) -> str:
+        return self.foundry_model_deployment or self.azure_openai_chat_deployment
 
     def cors_origins(self) -> list[str]:
         return [o.strip() for o in self.cors_allow_origins.split(",") if o.strip()]

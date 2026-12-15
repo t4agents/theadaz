@@ -13,6 +13,7 @@ from insurer_ai.api.schemas import ChatRequest, ChatResponse, CitationOut
 from insurer_ai.config.loader import get_settings
 from insurer_ai.config.settings import Settings
 from insurer_ai.identity import UserContext
+from insurer_ai.observability import configure_tracing
 
 logger = logging.getLogger("insurer_ai.api")
 
@@ -31,6 +32,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         _validate_startup_config(settings)  # fail fast on a misconfigured deployment
+        configure_tracing(settings)
         get_orchestrator()  # build Azure clients once, before the first request
         yield
 

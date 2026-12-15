@@ -1,4 +1,8 @@
+from collections.abc import Sequence
 from dataclasses import dataclass, field
+from typing import Protocol
+
+from insurer_ai.retrieval.models import RetrievedChunk
 
 
 @dataclass(frozen=True)
@@ -55,3 +59,9 @@ class EvalReport:
             "mean_groundedness": sum(s.groundedness for s in scored) / len(scored),
             "mean_relevance": sum(s.relevance for s in scored) / len(scored),
         }
+
+
+class Judge(Protocol):
+    def score(
+        self, question: str, answer: str, contexts: Sequence[RetrievedChunk]
+    ) -> JudgeScores: ...

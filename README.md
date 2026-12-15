@@ -1,7 +1,12 @@
 # Insurer AI demo
 
-Permission-aware RAG + multi-agent assistant on Azure OpenAI and Azure AI Search, with an MCP server,
-guardrails, and an automated evaluation/regression suite.
+Permission-aware RAG + multi-agent assistant on Microsoft Foundry (Agent Service) and Azure AI Search,
+with an MCP server, guardrails, tracing, and an automated evaluation/regression suite.
+
+Two agent backends behind the same orchestrator: `AGENT_BACKEND=foundry` runs the router and specialists
+as Foundry agents (function tools execute in this app, with the caller's identity from the request, never
+from model arguments); `AGENT_BACKEND=local` is a self-contained tool-calling loop on Azure OpenAI, used by
+unit tests and offline work.
 
 ## Flow
 
@@ -19,6 +24,8 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 cp .env.example .env        # fill in endpoints (leave keys empty to use `az login` / managed identity)
 python scripts/ingest.py    # create the index and load data/sample_docs
+# Foundry backend only: publish the router/policy/claims agents to your Foundry project
+python scripts/create_agents.py --dry-run && python scripts/create_agents.py
 ```
 
 ## Run
@@ -30,6 +37,7 @@ uvicorn insurer_ai.api.app:create_app --factory --reload   # REST API (see AUTH_
 python -m insurer_ai.mcp_server                  # MCP server (stdio; MCP_TRANSPORT=streamable-http for HTTP)
 pytest -q                                        # unit tests, no Azure needed
 python scripts/run_eval.py                       # eval suite against live Azure, exits 1 below thresholds
+#   EVAL_JUDGE=azure_ai_evaluation uses the Azure AI Evaluation SDK (pip install -e ".[evaluation]")
 ```
 
 Local-only API example (requires `AUTH_MODE=dev`; in `entra` mode the API rejects these headers):
@@ -52,6 +60,8 @@ Azure deployment, step by step: `docs/deploy-azure.md`.
 | Ingestion (load, chunk, embed, index) | `src/insurer_ai/ingestion/` |
 | Index schema, hybrid search, ACL filter | `src/insurer_ai/retrieval/` |
 | Agents, tools, prompts, orchestrator | `src/insurer_ai/agents/` |
+| Foundry runner, agent blueprints | `src/insurer_ai/agents/foundry.py`, `foundry_agents.py`, `scripts/create_agents.py` |
+| Tracing (Application Insights) | `src/insurer_ai/observability.py` |
 | Input/output guardrails | `src/insurer_ai/guardrails/` |
 | Claims REST integration | `src/insurer_ai/integrations/claims/` |
 | MCP server | `src/insurer_ai/mcp_server/` |

@@ -2,13 +2,12 @@ from collections.abc import Sequence
 
 from insurer_ai.agents.orchestrator import Orchestrator
 from insurer_ai.evaluation.checks import evaluate_checks, should_judge
-from insurer_ai.evaluation.judge import LLMJudge
-from insurer_ai.evaluation.models import CaseResult, EvalCase, EvalReport
+from insurer_ai.evaluation.models import CaseResult, EvalCase, EvalReport, Judge
 from insurer_ai.identity import UserContext
 
 
 class EvalRunner:
-    def __init__(self, orchestrator: Orchestrator, judge: LLMJudge | None = None) -> None:
+    def __init__(self, orchestrator: Orchestrator, judge: Judge | None = None) -> None:
         self._orchestrator = orchestrator
         self._judge = judge
 
