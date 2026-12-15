@@ -26,19 +26,22 @@ python scripts/ingest.py    # create the index and load data/sample_docs
 ```bash
 python scripts/chat.py demo-user                 # CLI as a public user
 python scripts/chat.py demo-user underwriters    # CLI as an underwriter (sees internal docs)
-uvicorn insurer_ai.api.app:app --reload          # REST API
+uvicorn insurer_ai.api.app:create_app --factory --reload   # REST API (see AUTH_MODE in .env)
 python -m insurer_ai.mcp_server                  # MCP server (stdio; MCP_TRANSPORT=streamable-http for HTTP)
 pytest -q                                        # unit tests, no Azure needed
 python scripts/run_eval.py                       # eval suite against live Azure, exits 1 below thresholds
 ```
 
-API example:
+Local-only API example (requires `AUTH_MODE=dev`; in `entra` mode the API rejects these headers):
 
 ```bash
 curl -s localhost:8000/chat -H 'content-type: application/json' \
   -H 'X-User-Id: demo-user' -H 'X-User-Groups: underwriters' \
   -d '{"message": "What surcharge applies for two at-fault claims?"}'
 ```
+
+Frontend: `cd web && npm install && npm run dev` (see `web/.env.example`).
+Azure deployment, step by step: `docs/deploy-azure.md`.
 
 ## Where things live
 
@@ -52,6 +55,11 @@ curl -s localhost:8000/chat -H 'content-type: application/json' \
 | Input/output guardrails | `src/insurer_ai/guardrails/` |
 | Claims REST integration | `src/insurer_ai/integrations/claims/` |
 | MCP server | `src/insurer_ai/mcp_server/` |
+| Entra ID token validation | `src/insurer_ai/auth/` |
+| Frontend (React, MSAL) | `web/` |
+| Mock claims system (separate service) | `services/claims_mock/` |
+| One Dockerfile per service | `deploy/docker/` |
+| Azure deployment guide | `docs/deploy-azure.md` |
 | Evaluation (checks, judge, runner) | `src/insurer_ai/evaluation/` |
 | Wiring of concrete classes | `src/insurer_ai/bootstrap.py` |
 | Eval dataset and thresholds | `evals/` |

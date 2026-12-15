@@ -12,7 +12,14 @@ def main() -> None:
     groups = frozenset(g.strip() for g in settings.mcp_user_groups.split(",") if g.strip())
     user = UserContext(user_id=settings.mcp_user_id, groups=groups)
     retriever = build_retriever(settings, build_openai_client(settings))
-    create_server(retriever, user, settings.retrieval_top_k).run(transport=settings.mcp_transport)
+    server = create_server(
+        retriever,
+        user,
+        settings.retrieval_top_k,
+        host=settings.mcp_host,
+        port=settings.mcp_port,
+    )
+    server.run(transport=settings.mcp_transport)
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 
 Any MCP client (Foundry agent, Copilot Studio, Claude Desktop, ...) can call it. The caller
 identity is fixed per server process here; a real deployment would derive it from the
-authenticated MCP session.
+authenticated MCP session, and this server should only be reachable on a private network.
 """
 
 from mcp.server.fastmcp import FastMCP
@@ -12,8 +12,15 @@ from insurer_ai.retrieval.formatting import chunks_to_payload
 from insurer_ai.retrieval.ports import Retriever
 
 
-def create_server(retriever: Retriever, user: UserContext, default_top_k: int = 5) -> FastMCP:
-    mcp = FastMCP("insurer-knowledge-base")
+def create_server(
+    retriever: Retriever,
+    user: UserContext,
+    default_top_k: int = 5,
+    host: str = "127.0.0.1",
+    port: int = 8000,
+) -> FastMCP:
+    # stateless_http: no per-session state, so any replica can serve any request.
+    mcp = FastMCP("insurer-knowledge-base", host=host, port=port, stateless_http=True)
 
     @mcp.tool()
     def search_knowledge_base(query: str, top_k: int = default_top_k) -> list[dict]:

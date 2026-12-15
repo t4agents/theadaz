@@ -38,7 +38,20 @@ class Settings(BaseSettings):
     claims_api_key: SecretStr | None = None
     claims_api_key_header: str = "x-apikey"
 
-    # MCP server identity (demo stand-in)
+    # MCP server identity (demo stand-in) and network binding
     mcp_user_id: str = "mcp-user"
     mcp_user_groups: str = "public"
     mcp_transport: Literal["stdio", "streamable-http"] = "stdio"
+    mcp_host: str = "127.0.0.1"
+    mcp_port: int = 8000
+
+    # API authentication. "entra" validates Entra ID access tokens; "dev" trusts
+    # X-User-Id / X-User-Groups headers and must never be used on a public endpoint.
+    auth_mode: Literal["entra", "dev"] = "entra"
+    entra_tenant_id: str | None = None
+    entra_api_client_id: str | None = None
+    entra_required_scope: str = "access_as_user"
+    cors_allow_origins: str = ""  # comma-separated browser origins allowed to call the API
+
+    def cors_origins(self) -> list[str]:
+        return [o.strip() for o in self.cors_allow_origins.split(",") if o.strip()]
