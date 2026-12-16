@@ -10,6 +10,7 @@ SECRET_FIELDS: dict[str, str] = {
     "azure-openai-api-key": "azure_openai_api_key",
     "azure-search-api-key": "azure_search_api_key",
     "claims-api-key": "claims_api_key",
+    "agent-entitlement-secret": "agent_entitlement_secret",
 }
 
 

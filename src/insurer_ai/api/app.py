@@ -7,13 +7,12 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from insurer_ai.agents.orchestrator import Orchestrator
-from insurer_ai.api.dependencies import get_orchestrator, get_user
+from insurer_ai.agents.ports import AnswerEngine
+from insurer_ai.api.dependencies import get_engine, get_user
 from insurer_ai.api.schemas import ChatRequest, ChatResponse, CitationOut
 from insurer_ai.config.loader import get_settings
 from insurer_ai.config.settings import Settings
 from insurer_ai.identity import UserContext
-from insurer_ai.observability import configure_tracing
 
 logger = logging.getLogger("insurer_ai.api")
 
@@ -32,8 +31,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         _validate_startup_config(settings)  # fail fast on a misconfigured deployment
-        configure_tracing(settings)
-        get_orchestrator()  # build Azure clients once, before the first request
+        get_engine()  # build Azure clients once, before the first request
         yield
 
     app = FastAPI(title="Insurer AI demo", lifespan=lifespan)
@@ -55,9 +53,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def chat(
         request: ChatRequest,
         user: UserContext = Depends(get_user),
-        orchestrator: Orchestrator = Depends(get_orchestrator),
+        engine: AnswerEngine = Depends(get_engine),
     ) -> ChatResponse:
-        answer = orchestrator.handle(request.message, user)
+        answer = engine.handle(request.message, user)
         return ChatResponse(
             answer=answer.text,
             route=answer.route.value if answer.route else None,

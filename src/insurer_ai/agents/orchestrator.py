@@ -3,7 +3,9 @@
 from collections.abc import Mapping
 
 from insurer_ai.agents.errors import ContentFilteredError
-from insurer_ai.agents.models import Agent, AgentAnswer, Citation, Route, Router
+from insurer_ai.agents.models import AgentAnswer, Citation, Route
+from insurer_ai.agents.router import RouterAgent
+from insurer_ai.agents.runner import ToolCallingAgent
 from insurer_ai.guardrails.input_guard import InputGuard
 from insurer_ai.guardrails.messages import (
     BLOCKED_MESSAGE,
@@ -17,8 +19,8 @@ class Orchestrator:
     def __init__(
         self,
         *,
-        router: Router,
-        specialists: Mapping[Route, Agent],
+        router: RouterAgent,
+        specialists: Mapping[Route, ToolCallingAgent],
         input_guard: InputGuard,
         output_guard: OutputGuard,
         grounded_routes: frozenset[Route] = frozenset({Route.POLICY_QA}),

@@ -1,0 +1,10 @@
+# Minimum acceptable values. The eval script exits non-zero if any is missed.
+blocked_correct: 1.0
+acl_respected: 1.0
+route_correct: 0.9
+retrieval_hit: 0.85
+not_found_correct: 0.9
+contains_correct: 0.8
+not_contains_correct: 1.0
+mean_groundedness: 4.0
+mean_relevance: 4.0

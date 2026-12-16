@@ -8,7 +8,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 COPY pyproject.toml ./
 COPY src ./src
-RUN pip install ".[observability]"
+# azure-ai-projects is only used when AGENT_BACKEND=foundry; it is a stable release, no --pre needed.
+RUN pip install ".[foundry-client]"
 
 RUN useradd --create-home --uid 10001 app
 USER app

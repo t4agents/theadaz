@@ -1,11 +1,11 @@
 """Generic tool-calling loop. One instance == one agent (prompt + tools)."""
 
+import json
 from collections.abc import Sequence
 from typing import Any
 
 from insurer_ai.agents.llm import ChatModel
-from insurer_ai.agents.models import AgentResult, ToolSpec
-from insurer_ai.agents.tool_execution import execute_tool
+from insurer_ai.agents.models import AgentResult, ToolResult, ToolSpec
 from insurer_ai.guardrails.messages import UNABLE_MESSAGE
 from insurer_ai.identity import UserContext
 from insurer_ai.retrieval.models import RetrievedChunk
@@ -56,8 +56,20 @@ class ToolCallingAgent:
             )
             for call in reply.tool_calls:
                 trace.append(f"{self.name}:tool:{call.name}({call.arguments})")
-                result = execute_tool(self._tools, call.name, call.arguments, user)
+                result = self._execute(call.name, call.arguments, user)
                 contexts.extend(result.chunks)
                 messages.append({"role": "tool", "tool_call_id": call.id, "content": result.content})
 
         return AgentResult(UNABLE_MESSAGE, tuple(contexts), tuple(trace))
+
+    def _execute(self, name: str, raw_arguments: str, user: UserContext) -> ToolResult:
+        spec = self._tools.get(name)
+        if spec is None:
+            return ToolResult(json.dumps({"error": f"unknown tool {name}"}))
+        try:
+            arguments = json.loads(raw_arguments or "{}")
+        except json.JSONDecodeError:
+            return ToolResult(json.dumps({"error": "arguments must be valid JSON"}))
+        # The caller identity comes from the runtime, never from model-supplied arguments,
+        # so a prompt-injected model cannot widen its own access.
+        return spec.handler(arguments, user)

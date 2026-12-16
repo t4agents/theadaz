@@ -3,10 +3,10 @@ from functools import lru_cache
 
 from fastapi import Depends, HTTPException, Request
 
-from insurer_ai.agents.orchestrator import Orchestrator
+from insurer_ai.agents.ports import AnswerEngine
 from insurer_ai.auth.entra import EntraTokenValidator
 from insurer_ai.auth.errors import AuthError
-from insurer_ai.bootstrap import build_orchestrator
+from insurer_ai.bootstrap import build_engine
 from insurer_ai.config.loader import get_settings
 from insurer_ai.config.settings import Settings
 from insurer_ai.identity import UserContext, validate_group
@@ -15,8 +15,8 @@ logger = logging.getLogger("insurer_ai.api")
 
 
 @lru_cache
-def get_orchestrator() -> Orchestrator:
-    return build_orchestrator(get_settings())
+def get_engine() -> AnswerEngine:
+    return build_engine(get_settings())
 
 
 @lru_cache

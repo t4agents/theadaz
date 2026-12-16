@@ -45,14 +45,3 @@ def build_search_index_client(settings: Settings) -> SearchIndexClient:
         endpoint=settings.azure_search_endpoint,
         credential=_search_credential(settings),
     )
-
-
-def build_project_client(settings: Settings):
-    """Microsoft Foundry project client (agents, tracing). Imported lazily: only the foundry backend needs it."""
-    from azure.ai.projects import AIProjectClient
-
-    if not settings.foundry_project_endpoint:
-        raise ValueError("FOUNDRY_PROJECT_ENDPOINT is required when AGENT_BACKEND=foundry")
-    return AIProjectClient(
-        endpoint=settings.foundry_project_endpoint, credential=DefaultAzureCredential()
-    )

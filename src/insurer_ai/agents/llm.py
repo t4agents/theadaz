@@ -19,7 +19,7 @@ class ChatModel(Protocol):
 
 
 class AzureChatModel:
-    def __init__(self, client: AzureOpenAI, deployment: str, temperature: float = 0.0) -> None:
+    def __init__(self, client: AzureOpenAI, deployment: str, temperature: float | None = None) -> None:
         self._client = client
         self._deployment = deployment
         self._temperature = temperature
@@ -34,8 +34,10 @@ class AzureChatModel:
         kwargs: dict[str, Any] = {
             "model": self._deployment,
             "messages": messages,
-            "temperature": self._temperature,
         }
+        # Reasoning models (gpt-5*, o-series) reject any non-default temperature; only send it when set.
+        if self._temperature is not None:
+            kwargs["temperature"] = self._temperature
         if tools:
             kwargs["tools"] = tools
         if json_mode:

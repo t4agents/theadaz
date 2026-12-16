@@ -8,7 +8,6 @@ import { buildMsalConfig } from "./auth/msalConfig";
 import { loadEnv } from "./config/env";
 import "./styles.css";
 
-
 async function bootstrap(): Promise<void> {
   const root = createRoot(document.getElementById("root")!);
   try {

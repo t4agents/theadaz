@@ -17,16 +17,27 @@ dependencies = [
   "fastapi>=0.111",
   "uvicorn>=0.30",
   "httpx>=0.27",
-  "mcp>=1.2,<2",
+  "mcp>=2.2,<3",
   "pyyaml>=6",
   "PyJWT[crypto]>=2.8",
-  "azure-ai-projects>=2.0.0",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
-observability = ["azure-monitor-opentelemetry>=1.6"]
-evaluation = ["azure-ai-evaluation>=1.0"]
+# Client used by the API to call the hosted agent (lightweight; no agent runtime).
+foundry-client = ["azure-ai-projects>=2.3"]
+# Foundry hosted agent runtime + deployment client. Several of these are pre-releases.
+agent = [
+  "agent-framework-core>=1.28",
+  "agent-framework-foundry>=2.1",
+  "agent-framework-foundry-hosting>=1.0.0rc1",
+  "agent-framework-foundry-hosting-responses>=1.0.0rc1",
+  "azure-ai-agentserver-responses>=2.5.0b1",
+  "azure-ai-projects>=2.3",
+]
+
+[tool.uv]
+prerelease = "allow"
 
 [tool.setuptools.packages.find]
 where = ["src"]

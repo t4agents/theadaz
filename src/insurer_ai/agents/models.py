@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Any, Protocol
+from typing import Any
 
 from insurer_ai.identity import UserContext
 from insurer_ai.retrieval.models import RetrievedChunk
@@ -78,15 +78,3 @@ class AgentAnswer:
     citations: tuple[Citation, ...] = ()
     contexts: tuple[RetrievedChunk, ...] = ()
     trace: tuple[str, ...] = field(default_factory=tuple)
-
-
-class Agent(Protocol):
-    """Anything the orchestrator can hand a message to: the local loop or a Foundry agent."""
-
-    name: str
-
-    def run(self, user_message: str, user: UserContext) -> AgentResult: ...
-
-
-class Router(Protocol):
-    def classify(self, message: str) -> Route: ...

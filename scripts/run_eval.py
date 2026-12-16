@@ -8,7 +8,7 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
-from insurer_ai.bootstrap import build_judge, build_orchestrator
+from insurer_ai.bootstrap import build_engine, build_judge
 from insurer_ai.config.loader import get_settings
 from insurer_ai.evaluation.dataset import load_cases, load_thresholds
 from insurer_ai.evaluation.report import find_threshold_failures, render_report
@@ -20,7 +20,7 @@ REPORT_PATH = ROOT / "evals" / "reports" / "latest.json"
 
 def main() -> int:
     settings = get_settings()
-    runner = EvalRunner(build_orchestrator(settings), build_judge(settings))
+    runner = EvalRunner(build_engine(settings), build_judge(settings))
     report = runner.run(load_cases(ROOT / "evals" / "dataset.jsonl"))
 
     print(render_report(report))

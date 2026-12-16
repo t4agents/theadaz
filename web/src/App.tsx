@@ -14,7 +14,6 @@ function SignedInApp({ env }: { env: AppEnv }) {
   const getToken = useAccessToken(env);
   const roles = useUserRoles(getToken);
   const { messages, pending, send, clear } = useChat(env.apiBaseUrl, getToken);
-  
 
   const account = accounts[0];
   return (
