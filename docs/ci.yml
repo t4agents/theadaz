@@ -34,11 +34,6 @@ jobs:
       AZURE_OPENAI_EMBEDDING_DEPLOYMENT: ${{ vars.AZURE_OPENAI_EMBEDDING_DEPLOYMENT }}
       AZURE_SEARCH_ENDPOINT: ${{ vars.AZURE_SEARCH_ENDPOINT }}
       AZURE_SEARCH_INDEX_NAME: insurer-kb-ci # isolated index so CI never touches shared data
-      # Set AGENT_BACKEND=foundry (plus the two FOUNDRY_* variables) in repo Variables to gate on Foundry agents.
-      AGENT_BACKEND: ${{ vars.AGENT_BACKEND || 'local' }}
-      FOUNDRY_PROJECT_ENDPOINT: ${{ vars.FOUNDRY_PROJECT_ENDPOINT }}
-      FOUNDRY_MODEL_DEPLOYMENT: ${{ vars.FOUNDRY_MODEL_DEPLOYMENT }}
-      EVAL_JUDGE: ${{ vars.EVAL_JUDGE || 'llm' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -50,7 +45,7 @@ jobs:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      - run: pip install -e ".[evaluation]"
+      - run: pip install -e .
       - run: python scripts/ingest.py
       - run: python scripts/run_eval.py
       - uses: actions/upload-artifact@v4
