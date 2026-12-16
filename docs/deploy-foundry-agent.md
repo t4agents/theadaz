@@ -1,5 +1,7 @@
 # 把 agent 部署为 Microsoft Foundry hosted agent（保姆级）
 
+> **旧版说明：** BFF 已从 `src/insurer_ai/api` 移至 `services/bff/`，并改为源码部署到 Azure App Service。本文的 `ca-api` 和 `deploy/docker/api.Dockerfile` 步骤已失效，将在 agent 集成阶段更新。
+
 这份文档接在 `deploy-azure.md` 之后。`deploy-azure.md` 的第 2 到 3 节（变量、托管身份、ACR、Key Vault、权限）必须已经做完，第 13 节的 API 部署会在本文第 7 步改成"Foundry 网关"模式。
 
 ## 0. 做完之后的结构

@@ -27,8 +27,19 @@ jobs:
           VITE_ENTRA_TENANT_ID: 4abfb7d7-6759-4d7f-83b0-45fdce30cdd6
           VITE_ENTRA_SPA_CLIENT_ID: 138be063-c648-4710-a118-39f15022868b
           VITE_API_SCOPE: api://be02a642-eca6-408f-a208-5f7db763d0ed/access_as_user
-          VITE_API_BASE_URL: http://localhost:8000   # change to the ca-api URL once the backend is deployed
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
         run: |
+          if [ -z "$VITE_API_BASE_URL" ]; then
+            echo "::error::Repository variable VITE_API_BASE_URL must contain the deployed BFF URL."
+            exit 1
+          fi
+          case "$VITE_API_BASE_URL" in
+            https://*) ;;
+            *)
+              echo "::error::VITE_API_BASE_URL must be an HTTPS URL."
+              exit 1
+              ;;
+          esac
           npm ci
           npm run build
       - name: Deploy

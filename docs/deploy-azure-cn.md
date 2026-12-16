@@ -1,5 +1,8 @@
 # 部署到 Azure：手工、分服务、PowerShell 版
 
+> 当前前端/BFF 已改为 GitHub Actions 将源码部署到 Azure App Service（不使用 Docker）。
+> 请使用 [当前 BFF 部署说明](bff-github-deploy.md)。本文中的旧 API 和本地测试步骤已过时，后续处理 agent 部署时再更新。
+
 目标：把前端、API、MCP server、claims 系统、数据摄入各自作为独立服务部署，全程不需要本地 Docker，也没有任何"所有东西打进一个镜像"。
 
 **Agent 运行在 Microsoft Foundry Agent Service 上**：router / policy / claims 三个 agent 的指令和工具定义存放在 Foundry 项目里（`scripts/create_agents.py` 创建），API 只负责守卫、身份、工具执行和引用校验。代码里仍保留本地循环（`AGENT_BACKEND=local`），用于单元测试和离线调试。

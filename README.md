@@ -12,36 +12,13 @@ request -> InputGuard -> Router agent -> policy_agent  (search_knowledge_base ->
         -> OutputGuard (citations must point at retrieved chunks) -> answer + citations
 ```
 
-## Setup
+## Cloud deployment
 
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-cp .env.example .env        # fill in endpoints (leave keys empty to use `az login` / managed identity)
-python scripts/ingest.py    # create the index and load data/sample_docs
-```
-
-## Run
-
-```bash
-python scripts/chat.py demo-user                 # CLI as a public user
-python scripts/chat.py demo-user underwriters    # CLI as an underwriter (sees internal docs)
-uvicorn insurer_ai.api.app:create_app --factory --reload   # REST API (see AUTH_MODE in .env)
-python -m insurer_ai.mcp_server                  # MCP server (stdio; MCP_TRANSPORT=streamable-http for HTTP)
-pytest -q                                        # unit tests, no Azure needed
-python scripts/run_eval.py                       # eval suite against live Azure, exits 1 below thresholds
-```
-
-Local-only API example (requires `AUTH_MODE=dev`; in `entra` mode the API rejects these headers):
-
-```bash
-curl -s localhost:8000/chat -H 'content-type: application/json' \
-  -H 'X-User-Id: demo-user' -H 'X-User-Groups: underwriters' \
-  -d '{"message": "What surcharge applies for two at-fault claims?"}'
-```
-
-Frontend: `cd web && npm install && npm run dev` (see `web/.env.example`).
-Azure deployment, step by step: `docs/deploy-azure.md`.
+The frontend is published to Azure Static Web Apps. The frontend BFF is an independent service
+deployed as source to Azure App Service from GitHub Actions; see
+[BFF deployment](docs/bff-github-deploy.md) for the required GitHub variables and Azure OIDC setup.
+The BFF currently returns an authenticated hard-coded response so the frontend-to-BFF path can be
+validated before the separately deployed agent is integrated.
 
 ## Where things live
 
@@ -55,15 +32,16 @@ Azure deployment, step by step: `docs/deploy-azure.md`.
 | Input/output guardrails | `src/insurer_ai/guardrails/` |
 | Claims REST integration | `src/insurer_ai/integrations/claims/` |
 | MCP server | `src/insurer_ai/mcp_server/` |
-| Entra ID token validation | `src/insurer_ai/auth/` |
+| BFF Entra ID token validation | `services/bff/main.py` |
 | Frontend (React, MSAL) | `web/` |
+| Frontend BFF (standalone service) | `services/bff/` |
 | Mock claims system (separate service) | `services/claims_mock/` |
-| One Dockerfile per service | `deploy/docker/` |
-| Azure deployment guide | `docs/deploy-azure.md` |
+| Agent container image | `deploy/docker/agent.Dockerfile` |
+| BFF deployment guide | `docs/bff-github-deploy.md` |
 | Evaluation (checks, judge, runner) | `src/insurer_ai/evaluation/` |
 | Wiring of concrete classes | `src/insurer_ai/bootstrap.py` |
 | Eval dataset and thresholds | `evals/` |
-| CI | `.github/workflows/ci.yml` |
+| BFF deployment workflow | `.github/workflows/deploy-bff.yml` |
 
 ## Foundry hosted agent
 
@@ -73,10 +51,9 @@ The agent layer can run as a Microsoft Foundry hosted agent (Agent Framework, Re
 | --- | --- |
 | Agent graph (orchestrator + policy and claims specialists) | `src/insurer_ai/foundry/agents.py` |
 | Identity, input and output guardrails as agent middleware | `src/insurer_ai/foundry/middleware.py` |
-| Signed user entitlements (BFF signs, agent verifies) | `src/insurer_ai/foundry/entitlements.py` |
-| API-side gateway (`AGENT_BACKEND=foundry`) | `src/insurer_ai/foundry/gateway.py` |
+| Agent entitlement signing and verification (BFF integration pending) | `src/insurer_ai/foundry/entitlements.py` |
 | Container image and version registration | `deploy/docker/agent.Dockerfile`, `scripts/deploy_agent.py` |
 | Step-by-step deployment | `docs/deploy-foundry-agent.md` |
 
-Install with `uv sync --extra dev --extra agent`. `AGENT_BACKEND=local` keeps the in-process
-orchestrator; `scripts/chat.py` and `scripts/run_eval.py` honour the same switch.
+The BFF deployment is independent. Replacing its temporary chat response with the agent connection
+is deferred to the next phase.

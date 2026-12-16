@@ -1,5 +1,8 @@
 # 部署到 Azure：手工、分服务、PowerShell 版
 
+> 当前前端/BFF 部署已改为 GitHub Actions 将 FastAPI 源码部署到 Azure App Service（不使用 Docker）。
+> 请使用 [BFF 部署说明](bff-github-deploy.md)。本文中的旧 API/本地测试步骤已过时，后续整理 agent 部署时再更新。
+
 目标：把前端、API、MCP server、claims 系统、数据摄入各自作为独立服务部署，全程不需要本地 Docker，也没有任何"所有东西打进一个镜像"。
 
 > 所有命令都在 **PowerShell** 里、项目根目录（`A:\theadaz`）执行，并且**在同一个 PowerShell 窗口里连续做**，因为变量只存在于当前窗口。窗口关掉了，就从「第 2 步」把变量重新设一遍。

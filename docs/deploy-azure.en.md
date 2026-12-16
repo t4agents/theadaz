@@ -1,5 +1,9 @@
 # Deploying to Azure: manual, per-service, PowerShell edition
 
+> The frontend/BFF deployment has moved to source-based GitHub Actions deployment on Azure App
+> Service (no Docker). Use the [current BFF deployment guide](bff-github-deploy.md). The old API
+> and local-testing steps below are obsolete and will be revised with the agent deployment work.
+
 Goal: deploy the frontend, API, MCP server, claims system and data ingestion as independent services. No local Docker is needed, and nothing is packed into one "everything" image.
 
 **Agents run on Microsoft Foundry Agent Service.** The instructions and tool definitions for the router, policy and claims agents live in a Foundry project (created by `scripts/create_agents.py`). The API only handles guardrails, identity, tool execution and citation checks. The code still contains a local loop (`AGENT_BACKEND=local`) for unit tests and offline debugging.
