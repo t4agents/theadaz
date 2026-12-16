@@ -5,13 +5,6 @@ export interface AppEnv {
   apiBaseUrl: string;
 }
 
-function required(name: string): string {
-  const value = import.meta.env[name] as string | undefined;
-  if (!value) {
-    throw new Error(`Missing build-time setting ${name}. See web/.env.example.`);
-  }
-  return value;
-}
 
 export function loadEnv(): AppEnv {
   return {
