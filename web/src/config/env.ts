@@ -15,8 +15,8 @@ function required(name: string): string {
 
 export function loadEnv(): AppEnv {
   return {
-    tenantId: required("VITE_ENTRA_TENANT_ID"),
-    spaClientId: required("VITE_ENTRA_SPA_CLIENT_ID"),
+    tenantId: "4abfb7d7-6759-4d7f-83b0-45fdce30cdd6",
+    spaClientId: "138be063-c648-4710-a118-39f15022868b",
     apiScope: required("VITE_API_SCOPE"),
     apiBaseUrl: required("VITE_API_BASE_URL").replace(/\/+$/, ""),
   };
